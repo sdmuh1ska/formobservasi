@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Kesediaan Observasi Calon Peserta Didik Baru</title>
+<style>
+  :root{
+    --hijau:#0b7a4b; --hijau-tua:#075c38; --emas:#e0a526; --bg:#f3f7f4;
+    --teks:#1d2b24; --abu:#6b7b72; --garis:#d6e2da; --merah:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks);line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(11,122,75,.12);overflow:hidden;margin-bottom:16px}
+  .poster{width:100%;display:block;background:#e8f1ec;min-height:120px}
+  .pad{padding:20px}
+  .sekolah{font-size:.85rem;font-weight:600;color:var(--hijau);letter-spacing:.04em;text-transform:uppercase;margin:0 0 4px}
+  h1{font-size:1.35rem;line-height:1.3;margin:0 0 12px;color:var(--hijau-tua)}
+  .info{background:#fff8e6;border:1px solid #f1d98e;border-radius:12px;padding:12px 14px;font-size:.92rem;margin:14px 0}
+  .info b{color:#8a5a00}
+  .kuota-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .kuota{border:1px solid var(--garis);border-radius:12px;padding:10px 12px;font-size:.88rem}
+  .kuota .h{font-weight:700;color:var(--hijau-tua)}
+  .kuota .s{font-size:1.1rem;font-weight:700}
+  .kuota.penuh{background:#fdecea;border-color:#f3b8b1}
+  .kuota.penuh .s{color:var(--merah)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-weight:700}
+  .btn-utama{background:var(--hijau);color:#fff;width:100%;font-size:1.05rem}
+  .btn-utama:hover{background:var(--hijau-tua)}
+  .btn-batal{background:#eef2ef;color:var(--teks)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  label.lbl{display:block;font-weight:600;margin:16px 0 6px}
+  input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--garis);border-radius:12px;background:#fff}
+  input[type=text]:focus{outline:0;border-color:var(--hijau);box-shadow:0 0 0 3px rgba(11,122,75,.15)}
+  .pilih{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opsi{position:relative}
+  .opsi input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+  .opsi .kotak{border:1.5px solid var(--garis);border-radius:12px;padding:12px;text-align:center;font-weight:600;background:#fff}
+  .opsi input:checked + .kotak{border-color:var(--hijau);background:#e7f5ee;color:var(--hijau-tua);box-shadow:0 0 0 3px rgba(11,122,75,.15)}
+  .opsi input:disabled + .kotak{background:#f1f1f1;color:#999;border-style:dashed}
+  .hari-grid{display:grid;gap:10px}
+  .hari-grid .kotak{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .hari-grid small{font-weight:500;color:var(--abu)}
+  .badge{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:#e7f5ee;color:var(--hijau-tua);white-space:nowrap}
+  .badge.penuh{background:#fdecea;color:var(--merah)}
+  .tgl{margin-top:8px;font-size:.92rem;color:var(--hijau-tua);font-weight:600;min-height:1.3em}
+  .aksi{display:flex;gap:10px;margin-top:22px}
+  .aksi .btn-utama{flex:1}
+  .err{background:#fdecea;color:var(--merah);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:14px;display:none}
+  .muted{color:var(--abu);font-size:.85rem}
+  .hidden{display:none!important}
+  .spin{display:inline-block;width:16px;height:16px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes s{to{transform:rotate(360deg)}}
+
+  /* Bukti pendaftaran */
+  .bukti{border:2px dashed var(--hijau);border-radius:14px;padding:16px;background:#fbfefc}
+  .ok-ikon{width:56px;height:56px;border-radius:50%;background:var(--hijau);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+  .bukti h2{text-align:center;margin:0 0 2px;color:var(--hijau-tua);font-size:1.15rem}
+  .bukti .sub{text-align:center;margin:0 0 12px;font-size:.85rem;color:var(--abu)}
+  .kode{text-align:center;font-size:1.5rem;font-weight:800;letter-spacing:.06em;color:var(--hijau-tua);background:#e7f5ee;border-radius:10px;padding:8px;margin-bottom:12px}
+  table.data{width:100%;border-collapse:collapse;font-size:.95rem}
+  table.data td{padding:7px 4px;border-bottom:1px solid var(--garis);vertical-align:top}
+  table.data td:first-child{color:var(--abu);width:40%}
+  table.data td:last-child{font-weight:600}
+  .ss{background:#fff8e6;border:1px solid #f1d98e;border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:14px}
+  footer{text-align:center;color:var(--abu);font-size:.8rem;padding:6px 0 20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== HALAMAN AWAL ===== -->
+  <section id="vAwal" class="card">
+    <img id="poster" class="poster" alt="Informasi Observasi Calon Peserta Didik Baru"
+         src="https://drive.google.com/thumbnail?id=16uyi94Q6jh-LmN03EavjlL6a6zDw1-j1&sz=w1200"
+         onerror="this.onerror=null;this.src='poster.jpg';">
+    <div class="pad">
+      <p class="sekolah">SD Muhammadiyah 1 Ketelan Surakarta</p>
+      <h1>Form Kesediaan Mengikuti Observasi Calon Peserta Didik Baru</h1>
+
+      <div class="info">
+        📌 <b>Kuota maksimal 100 calon peserta didik per hari.</b><br>
+        Jika kuota suatu hari sudah penuh, silakan memilih hari lain yang masih tersedia.
+      </div>
+
+      <div id="kuotaAwal" class="kuota-list"><span class="muted">Memuat info kuota…</span></div>
+
+      <button id="btnIsi" class="btn-utama" disabled>📝 Isi Formulir Kesediaan</button>
+    </div>
+  </section>
+
+  <!-- ===== FORM ===== -->
+  <section id="vForm" class="card hidden">
+    <div class="pad">
+      <p class="sekolah">Formulir Kesediaan Observasi</p>
+      <h1 style="font-size:1.15rem">Data Calon Peserta Didik</h1>
+
+      <form id="form" autocomplete="off" novalidate>
+        <label class="lbl" for="nama">1. Nama Siswa</label>
+        <input type="text" id="nama" maxlength="100" placeholder="Nama lengkap calon peserta didik">
+
+        <label class="lbl">2. Jenis Kelamin</label>
+        <div class="pilih">
+          <label class="opsi"><input type="radio" name="jk" value="Laki-laki"><div class="kotak">👦 Laki-laki</div></label>
+          <label class="opsi"><input type="radio" name="jk" value="Perempuan"><div class="kotak">👧 Perempuan</div></label>
+        </div>
+
+        <label class="lbl" for="tk">3. Asal Sekolah TK</label>
+        <input type="text" id="tk" maxlength="100" placeholder="Nama TK / PAUD asal">
+
+        <label class="lbl">4. Pilih Hari Observasi</label>
+        <div id="hariGrid" class="hari-grid"></div>
+        <div id="tglInfo" class="tgl"></div>
+
+        <div id="err" class="err"></div>
+
+        <div class="aksi">
+          <button type="button" id="btnBatal" class="btn-batal">Batal</button>
+          <button type="submit" id="btnSimpan" class="btn-utama">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== BUKTI ===== -->
+  <section id="vBukti" class="card hidden">
+    <div class="pad">
+      <div class="bukti" id="bukti">
+        <div class="ok-ikon">✓</div>
+        <h2>Pendaftaran Berhasil Disimpan</h2>
+        <p class="sub">Kesediaan Mengikuti Observasi Calon Peserta Didik Baru<br>SD Muhammadiyah 1 Ketelan Surakarta</p>
+        <div class="kode" id="bKode"></div>
+        <table class="data">
+          <tr><td>Nama Siswa</td><td id="bNama"></td></tr>
+          <tr><td>Jenis Kelamin</td><td id="bJk"></td></tr>
+          <tr><td>Asal TK</td><td id="bTk"></td></tr>
+          <tr><td>Hari Observasi</td><td id="bHari"></td></tr>
+          <tr><td>Nomor Urut</td><td id="bNo"></td></tr>
+          <tr><td>Waktu Daftar</td><td id="bWaktu"></td></tr>
+        </table>
+      </div>
+
+      <div class="ss">
+        📸 <b>Mohon screenshot (tangkapan layar) tampilan ini</b> sebagai bukti pendaftaran dan tunjukkan saat hadir observasi.<br>
+        <span class="muted">Android: tekan tombol Daya + Volume Bawah. iPhone: tekan tombol Samping + Volume Atas. Laptop/PC: tombol PrtScn atau Windows + Shift + S.</span>
+      </div>
+
+      <button id="btnSelesai" class="btn-utama" style="margin-top:16px;background:#eef2ef;color:var(--teks)">Kembali ke Halaman Awal</button>
+    </div>
+  </section>
+
+  <footer>© SD Muhammadiyah 1 Ketelan Surakarta</footer>
+</div>
+
+<script>
+/* ===== PENGATURAN ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz4MsTcfpTlLJlxEhYU9BdRjQ4ZALPAEjEjTDDPjtSjp8BE-enSgpTcvOg_Epp-8Evg/exec';   // <- tempel URL Web App (berakhiran /exec)
+
+/* ===== UTIL ===== */
+const $ = id => document.getElementById(id);
+let STATUS = null;
+let sedangKirim = false;
+
+function tampil(id){
+  ['vAwal','vForm','vBukti'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function ambilStatus(){
+  const r = await fetch(API_URL + '?action=status&_=' + Date.now());
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.pesan || 'Gagal memuat status');
+  return j;
+}
+
+function renderKuotaAwal(){
+  const box = $('kuotaAwal');
+  box.innerHTML = '';
+  STATUS.hari.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'kuota' + (h.penuh ? ' penuh' : '');
+    const a = document.createElement('div'); a.className='h'; a.textContent = h.tanggalTeks;
+    const b = document.createElement('div'); b.className='s';
+    b.textContent = h.penuh ? 'KUOTA PENUH' : 'Sisa ' + h.sisa + ' dari ' + STATUS.kuota;
+    d.append(a,b); box.appendChild(d);
+  });
+}
+
+function renderHari(){
+  const grid = $('hariGrid');
+  const terpilih = (document.querySelector('input[name=hari]:checked')||{}).value;
+  grid.innerHTML = '';
+  STATUS.hari.forEach(h => {
+    const lbl = document.createElement('label'); lbl.className = 'opsi';
+    const inp = document.createElement('input');
+    inp.type='radio'; inp.name='hari'; inp.value=h.key; inp.disabled = h.penuh;
+    if(!h.penuh && terpilih === h.key) inp.checked = true;
+    inp.addEventListener('change', updateTanggal);
+    const kotak = document.createElement('div'); kotak.className='kotak';
+    const kiri = document.createElement('div');
+    kiri.innerHTML = '<div></div><small></small>';
+    kiri.children[0].textContent = h.label;
+    kiri.children[1].textContent = h.tanggalTeks;
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (h.penuh ? ' penuh' : '');
+    badge.textContent = h.penuh ? 'PENUH' : 'Sisa ' + h.sisa;
+    kotak.append(kiri, badge);
+    lbl.append(inp, kotak); grid.appendChild(lbl);
+  });
+  updateTanggal();
+}
+
+function updateTanggal(){
+  const v = document.querySelector('input[name=hari]:checked');
+  const h = v && STATUS.hari.find(x => x.key === v.value);
+  $('tglInfo').textContent = h ? '📅 Tanggal observasi: ' + h.tanggalTeks : '';
+}
+
+function pesanError(t){
+  const e = $('err');
+  e.textContent = t; e.style.display = t ? 'block' : 'none';
+}
+
+/* ===== MUAT AWAL ===== */
+async function init(){
+  if(API_URL.startsWith('GANTI_')){
+    $('kuotaAwal').innerHTML = '<span class="muted">⚠️ URL Web App belum diisi pada index.html.</span>';
+    return;
+  }
+  try{
+    STATUS = await ambilStatus();
+    renderKuotaAwal();
+    $('btnIsi').disabled = false;
+    if(STATUS.hari.every(h => h.penuh)){
+      $('btnIsi').disabled = true;
+      $('btnIsi').textContent = 'Mohon maaf, kuota seluruh hari sudah penuh';
+    }
+  }catch(err){
+    $('kuotaAwal').innerHTML = '<span class="muted">Gagal memuat info kuota. Muat ulang halaman.</span>';
+  }
+}
+
+/* ===== EVENT ===== */
+$('btnIsi').addEventListener('click', async () => {
+  $('btnIsi').disabled = true;
+  try{ STATUS = await ambilStatus(); renderKuotaAwal(); }catch(e){}
+  $('btnIsi').disabled = false;
+  $('form').reset(); pesanError('');
+  renderHari();
+  tampil('vForm');
+});
+
+$('btnBatal').addEventListener('click', () => {
+  if(sedangKirim) return;
+  if(($('nama').value || $('tk').value) && !confirm('Batalkan pengisian? Data yang sudah diketik akan dihapus.')) return;
+  $('form').reset(); pesanError('');
+  tampil('vAwal');
+});
+
+$('btnSelesai').addEventListener('click', async () => {
+  tampil('vAwal'); await init();
+});
+
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if(sedangKirim) return;
+  pesanError('');
+  const nama = $('nama').value.trim().replace(/\s+/g,' ');
+  const tk = $('tk').value.trim().replace(/\s+/g,' ');
+  const jk = (document.querySelector('input[name=jk]:checked')||{}).value;
+  const hari = (document.querySelector('input[name=hari]:checked')||{}).value;
+
+  if(nama.length < 3) return pesanError('Nama siswa wajib diisi (minimal 3 huruf).');
+  if(!jk) return pesanError('Pilih jenis kelamin.');
+  if(tk.length < 2) return pesanError('Asal sekolah TK wajib diisi.');
+  if(!hari) return pesanError('Pilih hari observasi.');
+
+  const h = STATUS.hari.find(x => x.key === hari);
+  if(!confirm('Pastikan data sudah benar.\n\nNama: ' + nama + '\nJenis kelamin: ' + jk + '\nAsal TK: ' + tk + '\nHari: ' + h.tanggalTeks + '\n\nSimpan sekarang?')) return;
+
+  sedangKirim = true;
+  const btn = $('btnSimpan'); const teksAsal = btn.textContent;
+  btn.disabled = true; $('btnBatal').disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Menyimpan…';
+
+  try{
+    const r = await fetch(API_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({action:'simpan', nama, jk, tk, hari})
+    });
+    const j = await r.json();
+    if(j.status) STATUS = j.status;
+
+    if(j.ok){
+      const d = j.data;
+      $('bKode').textContent = d.kode;
+      $('bNama').textContent = d.nama;
+      $('bJk').textContent = d.jk;
+      $('bTk').textContent = d.tk;
+      $('bHari').textContent = d.tanggal;
+      $('bNo').textContent = d.no;
+      $('bWaktu').textContent = d.waktu;
+      $('form').reset();
+      tampil('vBukti');
+    }else{
+      pesanError(j.pesan || 'Gagal menyimpan data.');
+      if(j.penuh){ renderHari(); }
+    }
+  }catch(err){
+    pesanError('Koneksi bermasalah. Cek internet Anda lalu coba lagi. (Jika ragu sudah tersimpan, hubungi panitia sebelum mendaftar ulang.)');
+  }finally{
+    sedangKirim = false;
+    btn.disabled = false; $('btnBatal').disabled = false; btn.textContent = teksAsal;
+  }
+});
+
+init();
+</script>
+</body>
+</html>
