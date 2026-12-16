@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Form Kesediaan Observasi Calon Peserta Didik Baru</title>
+<link rel="icon" type="image/png" href="favicon.png">
 
-<!-- ===== PRATINJAU TAUTAN (WhatsApp, Facebook, Telegram) =====
-     Ganti USERNAME dan NAMA-REPO sesuai alamat GitHub Pages Anda.
-     Gambar harus berada di repository yang sama (poster.jpg), bukan Google Drive. -->
+<!-- ===== PRATINJAU TAUTAN (WhatsApp, Facebook, Telegram) ===== -->
 <meta name="description" content="Form kesediaan mengikuti observasi calon peserta didik baru SD Muhammadiyah 1 Ketelan Surakarta. Kuota maksimal 100 calon per hari.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SD Muhammadiyah 1 Ketelan Surakarta">
@@ -48,10 +47,13 @@
   .btn-utama{background:var(--hijau);color:#fff;width:100%;font-size:1.05rem}
   .btn-utama:hover{background:var(--hijau-tua)}
   .btn-batal{background:#eef2ef;color:var(--teks)}
+  .btn-unduh{background:#fff;color:var(--hijau-tua);border:2px solid var(--hijau);width:100%;font-size:1.02rem;margin-top:14px}
+  .btn-unduh:hover{background:#e7f5ee}
   button:disabled{opacity:.55;cursor:not-allowed}
   label.lbl{display:block;font-weight:600;margin:16px 0 6px}
-  input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--garis);border-radius:12px;background:#fff}
-  input[type=text]:focus{outline:0;border-color:var(--hijau);box-shadow:0 0 0 3px rgba(11,122,75,.15)}
+  input[type=text],input[type=tel]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--garis);border-radius:12px;background:#fff}
+  input[type=text]:focus,input[type=tel]:focus{outline:0;border-color:var(--hijau);box-shadow:0 0 0 3px rgba(11,122,75,.15)}
+  .bantu{font-size:.82rem;color:var(--abu);margin-top:5px}
   .pilih{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .opsi{position:relative}
   .opsi input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
@@ -69,7 +71,10 @@
   .err{background:#fdecea;color:var(--merah);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:14px;display:none}
   .muted{color:var(--abu);font-size:.85rem}
   .hidden{display:none!important}
+  /* Kolom jebakan robot: disembunyikan di luar layar, tidak terlihat manusia */
+  .jebakan{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .spin{display:inline-block;width:16px;height:16px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:6px}
+  .btn-unduh .spin{border-color:#0b7a4b55;border-top-color:var(--hijau)}
   @keyframes s{to{transform:rotate(360deg)}}
 
   /* Bukti pendaftaran */
@@ -127,9 +132,18 @@
         <label class="lbl" for="tk">3. Asal Sekolah TK</label>
         <input type="text" id="tk" maxlength="100" placeholder="Nama TK / PAUD asal">
 
-        <label class="lbl">4. Pilih Hari Observasi</label>
+        <label class="lbl" for="wa">4. Nomor WhatsApp Wali</label>
+        <input type="tel" id="wa" inputmode="numeric" maxlength="16" placeholder="Contoh: 081234567890">
+        <div class="bantu">Digunakan panitia bila perlu menghubungi wali.</div>
+
+        <label class="lbl">5. Pilih Hari Observasi</label>
         <div id="hariGrid" class="hari-grid"></div>
         <div id="tglInfo" class="tgl"></div>
+
+        <!-- jebakan robot -->
+        <div class="jebakan" aria-hidden="true">
+          <label>Website <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
 
         <div id="err" class="err"></div>
 
@@ -153,14 +167,18 @@
           <tr><td>Nama Siswa</td><td id="bNama"></td></tr>
           <tr><td>Jenis Kelamin</td><td id="bJk"></td></tr>
           <tr><td>Asal TK</td><td id="bTk"></td></tr>
+          <tr><td>WhatsApp Wali</td><td id="bWa"></td></tr>
           <tr><td>Hari Observasi</td><td id="bHari"></td></tr>
           <tr><td>Waktu Daftar</td><td id="bWaktu"></td></tr>
         </table>
       </div>
 
+      <button id="btnUnduh" class="btn-unduh">⬇️ Unduh Bukti (Gambar)</button>
+      <div id="unduhInfo" class="muted" style="margin-top:6px;text-align:center"></div>
+
       <div class="ss">
-        📸 <b>Mohon screenshot (tangkapan layar) tampilan ini</b> sebagai bukti pendaftaran dan tunjukkan saat hadir observasi.<br>
-        <span class="muted">Android: tekan tombol Daya + Volume Bawah. iPhone: tekan tombol Samping + Volume Atas. Laptop/PC: tombol PrtScn atau Windows + Shift + S.</span>
+        📸 <b>Simpan bukti ini</b> dengan tombol di atas, atau screenshot (tangkapan layar) tampilan ini, lalu tunjukkan saat hadir observasi.<br>
+        <span class="muted">Android: tombol Daya + Volume Bawah. iPhone: tombol Samping + Volume Atas. Laptop/PC: PrtScn atau Windows + Shift + S.</span>
       </div>
 
       <button id="btnSelesai" class="btn-utama" style="margin-top:16px;background:#eef2ef;color:var(--teks)">Kembali ke Halaman Awal</button>
@@ -170,6 +188,7 @@
   <footer>© SD Muhammadiyah 1 Ketelan Surakarta</footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script>
 /* ===== PENGATURAN ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbz4MsTcfpTlLJlxEhYU9BdRjQ4ZALPAEjEjTDDPjtSjp8BE-enSgpTcvOg_Epp-8Evg/exec';   // <- tempel URL Web App (berakhiran /exec)
@@ -178,10 +197,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz4MsTcfpTlLJlxEhYU9BdR
 const $ = id => document.getElementById(id);
 let STATUS = null;
 let sedangKirim = false;
+let kodeTerakhir = 'bukti';
 
 function tampil(id){
   ['vAwal','vForm','vBukti'].forEach(v => $(v).classList.toggle('hidden', v !== id));
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Nomor WA: buang spasi/tanda, +62 / 62 menjadi 0. Hasil harus 08xxxxxxxxxx
+function normWa(v){
+  let s = String(v||'').replace(/[^\d+]/g,'').replace(/^\+/,'');
+  if(s.indexOf('62') === 0) s = '0' + s.slice(2);
+  return /^08\d{8,12}$/.test(s) ? s : '';
 }
 
 async function ambilStatus(){
@@ -199,7 +226,7 @@ function renderKuotaAwal(){
     d.className = 'kuota' + (h.penuh ? ' penuh' : '');
     const a = document.createElement('div'); a.className='h'; a.textContent = h.tanggalTeks;
     const b = document.createElement('div'); b.className='s';
-    b.textContent = h.penuh ? 'KUOTA PENUH' : 'Sisa ' + h.sisa + ' dari ' + STATUS.kuota;
+    b.textContent = h.penuh ? 'KUOTA PENUH' : 'Sisa ' + h.sisa + ' dari ' + h.kuota;
     d.append(a,b); box.appendChild(d);
   });
 }
@@ -258,6 +285,41 @@ async function init(){
   }
 }
 
+/* ===== UNDUH BUKTI ===== */
+async function unduhBukti(){
+  const btn = $('btnUnduh'), info = $('unduhInfo');
+  info.textContent = '';
+  if(typeof html2canvas === 'undefined'){
+    info.textContent = 'Fitur unduh belum siap. Silakan screenshot tampilan ini.';
+    return;
+  }
+  const teksAsal = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Menyiapkan gambar…';
+  try{
+    const canvas = await html2canvas($('bukti'), {backgroundColor:'#ffffff', scale:2, useCORS:true});
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    if(!blob) throw new Error('kosong');
+    const nama = 'Bukti-Observasi-' + kodeTerakhir + '.png';
+    const berkas = new File([blob], nama, {type:'image/png'});
+    // HP: buka menu bagikan/simpan bila didukung
+    if(navigator.canShare && navigator.canShare({files:[berkas]})){
+      try{ await navigator.share({files:[berkas], title:'Bukti Pendaftaran Observasi'}); info.textContent = 'Bukti siap disimpan.'; return; }
+      catch(e){ if(e && e.name === 'AbortError') return; }
+    }
+    // Cadangan: unduh langsung
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nama;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    info.textContent = 'Bukti tersimpan di folder Unduhan/Galeri Anda.';
+  }catch(err){
+    info.textContent = 'Gagal membuat gambar. Silakan screenshot tampilan ini.';
+  }finally{
+    btn.disabled = false; btn.innerHTML = teksAsal;
+  }
+}
+$('btnUnduh').addEventListener('click', unduhBukti);
+
 /* ===== EVENT ===== */
 $('btnIsi').addEventListener('click', async () => {
   $('btnIsi').disabled = true;
@@ -270,12 +332,13 @@ $('btnIsi').addEventListener('click', async () => {
 
 $('btnBatal').addEventListener('click', () => {
   if(sedangKirim) return;
-  if(($('nama').value || $('tk').value) && !confirm('Batalkan pengisian? Data yang sudah diketik akan dihapus.')) return;
+  if(($('nama').value || $('tk').value || $('wa').value) && !confirm('Batalkan pengisian? Data yang sudah diketik akan dihapus.')) return;
   $('form').reset(); pesanError('');
   tampil('vAwal');
 });
 
 $('btnSelesai').addEventListener('click', async () => {
+  $('unduhInfo').textContent = '';
   tampil('vAwal'); await init();
 });
 
@@ -287,14 +350,17 @@ $('form').addEventListener('submit', async ev => {
   const tk = $('tk').value.trim().replace(/\s+/g,' ');
   const jk = (document.querySelector('input[name=jk]:checked')||{}).value;
   const hari = (document.querySelector('input[name=hari]:checked')||{}).value;
+  const wa = normWa($('wa').value);
+  const website = $('website').value;
 
   if(nama.length < 3) return pesanError('Nama siswa wajib diisi (minimal 3 huruf).');
   if(!jk) return pesanError('Pilih jenis kelamin.');
   if(tk.length < 2) return pesanError('Asal sekolah TK wajib diisi.');
+  if(!wa) return pesanError('Nomor WhatsApp wali tidak valid. Contoh: 081234567890.');
   if(!hari) return pesanError('Pilih hari observasi.');
 
   const h = STATUS.hari.find(x => x.key === hari);
-  if(!confirm('Pastikan data sudah benar.\n\nNama: ' + nama + '\nJenis kelamin: ' + jk + '\nAsal TK: ' + tk + '\nHari: ' + h.tanggalTeks + '\n\nSimpan sekarang?')) return;
+  if(!confirm('Pastikan data sudah benar.\n\nNama: ' + nama + '\nJenis kelamin: ' + jk + '\nAsal TK: ' + tk + '\nWhatsApp wali: ' + wa + '\nHari: ' + h.tanggalTeks + '\n\nSimpan sekarang?')) return;
 
   sedangKirim = true;
   const btn = $('btnSimpan'); const teksAsal = btn.textContent;
@@ -305,17 +371,19 @@ $('form').addEventListener('submit', async ev => {
     const r = await fetch(API_URL, {
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({action:'simpan', nama, jk, tk, hari})
+      body: JSON.stringify({action:'simpan', nama, jk, tk, wa, hari, website})
     });
     const j = await r.json();
     if(j.status) STATUS = j.status;
 
     if(j.ok){
       const d = j.data;
+      kodeTerakhir = d.kode;
       $('bKode').textContent = d.kode;
       $('bNama').textContent = d.nama;
       $('bJk').textContent = d.jk;
       $('bTk').textContent = d.tk;
+      $('bWa').textContent = d.wa;
       $('bHari').textContent = d.tanggal;
       $('bWaktu').textContent = d.waktu;
       $('form').reset();
