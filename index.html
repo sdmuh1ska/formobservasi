@@ -65,6 +65,12 @@
   .hari-grid small{font-weight:500;color:var(--abu)}
   .badge{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:#e7f5ee;color:var(--hijau-tua);white-space:nowrap}
   .badge.penuh{background:#fdecea;color:var(--merah)}
+  .jam-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .jam-grid .kotak{padding:12px 10px}
+  .jam-grid .t{font-size:1.25rem;font-weight:800}
+  .jam-grid .s{font-size:.78rem;color:var(--abu);margin-top:2px;font-weight:600}
+  .jam-grid input:checked + .kotak .s{color:var(--hijau-tua)}
+  .jam-grid input:disabled + .kotak .s{color:var(--merah);font-weight:700}
   .tgl{margin-top:8px;font-size:.92rem;color:var(--hijau-tua);font-weight:600;min-height:1.3em}
   .aksi{display:flex;gap:10px;margin-top:22px}
   .aksi .btn-utama{flex:1}
@@ -103,8 +109,8 @@
       <h1>Form Kesediaan Mengikuti Observasi Calon Peserta Didik Baru</h1>
 
       <div class="info">
-        📌 <b>Kuota maksimal 100 calon peserta didik per hari.</b><br>
-        Jika kuota suatu hari sudah penuh, silakan memilih hari lain yang masih tersedia.
+        📌 <b>Kuota maksimal 100 calon peserta didik per hari</b> (25 calon untuk setiap jam observasi: 08.00, 09.00, 10.00, dan 11.00).<br>
+        Jika kuota suatu hari atau jam sudah penuh, silakan memilih hari atau jam lain yang masih tersedia.
       </div>
 
       <div id="kuotaAwal" class="kuota-list"><span class="muted">Memuat info kuota…</span></div>
@@ -138,6 +144,9 @@
 
         <label class="lbl">5. Pilih Hari Observasi</label>
         <div id="hariGrid" class="hari-grid"></div>
+
+        <label class="lbl">6. Pilih Jam Observasi</label>
+        <div id="jamGrid" class="jam-grid"></div>
         <div id="tglInfo" class="tgl"></div>
 
         <!-- jebakan robot -->
@@ -169,6 +178,7 @@
           <tr><td>Asal TK</td><td id="bTk"></td></tr>
           <tr><td>WhatsApp Wali</td><td id="bWa"></td></tr>
           <tr><td>Hari Observasi</td><td id="bHari"></td></tr>
+          <tr><td>Jam Observasi</td><td id="bJam"></td></tr>
           <tr><td>Waktu Daftar</td><td id="bWaktu"></td></tr>
         </table>
       </div>
@@ -240,7 +250,7 @@ function renderHari(){
     const inp = document.createElement('input');
     inp.type='radio'; inp.name='hari'; inp.value=h.key; inp.disabled = h.penuh;
     if(!h.penuh && terpilih === h.key) inp.checked = true;
-    inp.addEventListener('change', updateTanggal);
+    inp.addEventListener('change', renderJam);
     const kotak = document.createElement('div'); kotak.className='kotak';
     const kiri = document.createElement('div');
     kiri.innerHTML = '<div></div><small></small>';
@@ -252,13 +262,40 @@ function renderHari(){
     kotak.append(kiri, badge);
     lbl.append(inp, kotak); grid.appendChild(lbl);
   });
+  renderJam();
+}
+
+function renderJam(){
+  const grid = $('jamGrid');
+  const terpilih = (document.querySelector('input[name=sesi]:checked')||{}).value;
+  const hv = (document.querySelector('input[name=hari]:checked')||{}).value;
+  const h = hv && STATUS.hari.find(x => x.key === hv);
+  grid.innerHTML = '';
+  if(!h){
+    grid.innerHTML = '<div class="muted" style="grid-column:1/-1">Pilih hari terlebih dahulu.</div>';
+    updateTanggal(); return;
+  }
+  h.sesi.forEach(s => {
+    const lbl = document.createElement('label'); lbl.className = 'opsi';
+    const inp = document.createElement('input');
+    inp.type='radio'; inp.name='sesi'; inp.value=s.key; inp.disabled = s.penuh;
+    if(!s.penuh && terpilih === s.key) inp.checked = true;
+    inp.addEventListener('change', updateTanggal);
+    const kotak = document.createElement('div'); kotak.className='kotak';
+    const t = document.createElement('div'); t.className='t'; t.textContent = s.label;
+    const q = document.createElement('div'); q.className='s';
+    q.textContent = s.penuh ? 'PENUH' : 'Sisa ' + s.sisa;
+    kotak.append(t, q);
+    lbl.append(inp, kotak); grid.appendChild(lbl);
+  });
   updateTanggal();
 }
 
 function updateTanggal(){
   const v = document.querySelector('input[name=hari]:checked');
   const h = v && STATUS.hari.find(x => x.key === v.value);
-  $('tglInfo').textContent = h ? '📅 Tanggal observasi: ' + h.tanggalTeks : '';
+  const s = document.querySelector('input[name=sesi]:checked');
+  $('tglInfo').textContent = h ? '📅 ' + h.tanggalTeks + (s ? ', pukul ' + s.value + ' WIB' : '') : '';
 }
 
 function pesanError(t){
@@ -350,6 +387,7 @@ $('form').addEventListener('submit', async ev => {
   const tk = $('tk').value.trim().replace(/\s+/g,' ');
   const jk = (document.querySelector('input[name=jk]:checked')||{}).value;
   const hari = (document.querySelector('input[name=hari]:checked')||{}).value;
+  const sesi = (document.querySelector('input[name=sesi]:checked')||{}).value;
   const wa = normWa($('wa').value);
   const website = $('website').value;
 
@@ -358,9 +396,10 @@ $('form').addEventListener('submit', async ev => {
   if(tk.length < 2) return pesanError('Asal sekolah TK wajib diisi.');
   if(!wa) return pesanError('Nomor WhatsApp wali tidak valid. Contoh: 081234567890.');
   if(!hari) return pesanError('Pilih hari observasi.');
+  if(!sesi) return pesanError('Pilih jam observasi.');
 
   const h = STATUS.hari.find(x => x.key === hari);
-  if(!confirm('Pastikan data sudah benar.\n\nNama: ' + nama + '\nJenis kelamin: ' + jk + '\nAsal TK: ' + tk + '\nWhatsApp wali: ' + wa + '\nHari: ' + h.tanggalTeks + '\n\nSimpan sekarang?')) return;
+  if(!confirm('Pastikan data sudah benar.\n\nNama: ' + nama + '\nJenis kelamin: ' + jk + '\nAsal TK: ' + tk + '\nWhatsApp wali: ' + wa + '\nHari: ' + h.tanggalTeks + '\nJam: ' + sesi + ' WIB' + '\n\nSimpan sekarang?')) return;
 
   sedangKirim = true;
   const btn = $('btnSimpan'); const teksAsal = btn.textContent;
@@ -371,7 +410,7 @@ $('form').addEventListener('submit', async ev => {
     const r = await fetch(API_URL, {
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({action:'simpan', nama, jk, tk, wa, hari, website})
+      body: JSON.stringify({action:'simpan', nama, jk, tk, wa, hari, sesi, website})
     });
     const j = await r.json();
     if(j.status) STATUS = j.status;
@@ -385,6 +424,7 @@ $('form').addEventListener('submit', async ev => {
       $('bTk').textContent = d.tk;
       $('bWa').textContent = d.wa;
       $('bHari').textContent = d.tanggal;
+      $('bJam').textContent = d.jam;
       $('bWaktu').textContent = d.waktu;
       $('form').reset();
       tampil('vBukti');
@@ -403,4 +443,4 @@ $('form').addEventListener('submit', async ev => {
 init();
 </script>
 </body>
-</html>
+</html>F
